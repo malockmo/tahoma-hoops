@@ -1,3 +1,8 @@
+# Tahoma Hoops v0.14
+- Preview any report before sharing or saving PNG.
+- Redesigned stat poster for player and team sessions.
+- Existing storage and update infrastructure retained.
+
 # Tahoma Hoops v0.13
 - Added editing for saved games, including opponent, date, and notes.
 - Added notes to live game setup and box score views.

@@ -1,4 +1,4 @@
-const CACHE='tahoma-hoops-shell-0.13';
+const CACHE='tahoma-hoops-shell-0.14';
 const ROOT=new URL('./',self.location.href);
 const SHELL=new URL('index.html',ROOT).href;
 const ASSETS=['index.html','manifest.json','icon-192.png','icon-512.png'].map(x=>new URL(x,ROOT).href);
