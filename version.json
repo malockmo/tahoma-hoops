@@ -1,4 +1,4 @@
 {
-  "version": "0.12",
-  "notes": "Update alerts, offline app loading, icon, player-only backup restore fix."
+  "version": "0.13",
+  "notes": "Saved game editing, cleaner settings layout, game notes and multiple shareable report styles."
 }
