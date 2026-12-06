@@ -1,3 +1,8 @@
+# Tahoma Hoops v0.15
+- Games-only schedule with automatic central refresh, directions, and linking saved games.
+- Snapshot available offline; no parent calendar imports.
+- Existing stats and icon retained.
+
 # Tahoma Hoops v0.14
 - Preview any report before sharing or saving PNG.
 - Redesigned stat poster for player and team sessions.
