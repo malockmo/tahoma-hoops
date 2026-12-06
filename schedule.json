@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-06T15:48:15.955349+00:00",
+  "updatedAt": "2026-12-06T16:16:01.386909+00:00",
   "games": [
     {
       "uid": "event-2723127@teamsnapone.com",
@@ -117,7 +117,7 @@
       "date": "2026-12-06",
       "venue": "Beaverton Family YMCA\n9685 SW Harvest Ct, Beaverton, OR 97005, USA\n6",
       "arrivalMinutes": 15,
-      "uniform": "Black",
+      "uniform": "White",
       "duration": "PT1H",
       "tournament": "",
       "status": "CONFIRMED"
