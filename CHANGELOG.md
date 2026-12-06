@@ -1,3 +1,6 @@
+# Tahoma Hoops v0.16.1
+- Hide opponent scoring controls outside live Full Team tracking.
+
 # Tahoma Hoops v0.16
 - Home, Schedule and Season navigation; guided game setup.
 - One active game, auto-save, resume, separate End Game and reopen completed records.

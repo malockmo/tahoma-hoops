@@ -1,1 +1,1 @@
-{"version":"0.16","notes":"Simplified game flow, automatic progress saving, compact schedule and post-game review."}
+{"version": "0.16.1", "notes": "Hide opponent scoring controls outside live Full Team tracking."}
