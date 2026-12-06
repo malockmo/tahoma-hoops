@@ -1,3 +1,9 @@
+# Tahoma Hoops v0.16
+- Home, Schedule and Season navigation; guided game setup.
+- One active game, auto-save, resume, separate End Game and reopen completed records.
+- Compact schedule cards, recorded status, venue details and published timestamp.
+- Retains roster, history, reports, backup format, logo and existing synchronization workflow.
+
 # Tahoma Hoops v0.15
 - Games-only schedule with automatic central refresh, directions, and linking saved games.
 - Snapshot available offline; no parent calendar imports.
