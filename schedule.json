@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-06T16:16:01.386909+00:00",
+  "updatedAt": "2026-12-06T19:17:45.938911+00:00",
   "games": [
     {
       "uid": "event-2723127@teamsnapone.com",
@@ -118,6 +118,18 @@
       "venue": "Beaverton Family YMCA\n9685 SW Harvest Ct, Beaverton, OR 97005, USA\n6",
       "arrivalMinutes": 15,
       "uniform": "White",
+      "duration": "PT1H",
+      "tournament": "",
+      "status": "CONFIRMED"
+    },
+    {
+      "uid": "event-3464021@teamsnapone.com",
+      "opponent": "TBD",
+      "start": "2026-12-06T20:15:00Z",
+      "date": "2026-12-06",
+      "venue": "Beaverton Family YMCA\n9685 SW Harvest Ct, Beaverton, OR 97005, USA\n2",
+      "arrivalMinutes": 15,
+      "uniform": "Black",
       "duration": "PT1H",
       "tournament": "",
       "status": "CONFIRMED"
