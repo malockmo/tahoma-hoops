@@ -1,3 +1,14 @@
+## v0.19.1
+- Move deletion into edit dialogs with confirmation.
+- Add persistent screen awake preference and switch.
+
+# Tahoma Hoops v0.19
+- Restore Next Game and align home cards and season history.
+- Enter or correct final results without recording player stats; local schedule corrections remain independent of TeamSnap.
+- Simplify Settings into a dedicated screen.
+- Fix player report points when a team final score exists.
+- Existing local backup and sync infrastructure retained.
+
 # Tahoma Hoops v0.17
 - Manual final scores, local results and season summaries.
 - Team / My Player views and persistent play log.
