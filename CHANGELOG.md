@@ -1,3 +1,10 @@
+## v1.0 — Stable season release
+- Local recovery snapshot on first opening and before subsequent in-app updates or restore.
+- Version 2 backups include preferences and cached schedule; version 1 imports remain supported.
+- Recovery restore/export, duplicate tracking warnings and missing score checks in Settings.
+- Explicitly blank final scores remain unknown.
+- Existing game storage and interface retained.
+
 ## v0.19.1
 - Move deletion into edit dialogs with confirmation.
 - Add persistent screen awake preference and switch.
