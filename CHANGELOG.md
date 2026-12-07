@@ -1,3 +1,8 @@
+# Tahoma Hoops v0.17
+- Manual final scores, local results and season summaries.
+- Team / My Player views and persistent play log.
+- Existing schedule sync retained; official result verification not enabled.
+
 # Tahoma Hoops v0.16.1
 - Hide opponent scoring controls outside live Full Team tracking.
 
