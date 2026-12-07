@@ -28,3 +28,9 @@
 - Cleaned up Settings into clearer cards for game setup, sharing, backup, and app management.
 - Added three post-game image styles: Classic scoreboard, Square social, and Stat poster.
 - Existing update detection, offline caching, and local-data protections remain in place.
+
+## v0.18
+- Compact Home: Team Summary, Game Day Stats, Player Summary. Next game in Schedule.
+- Edit or remove saved game schedule links; local games visible in past/all/recorded schedule.
+- Distinct manual game IDs; optional team result exclusion and linked score conflict notice.
+- Season player labels and persistent report close control.
