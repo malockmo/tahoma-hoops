@@ -1,3 +1,9 @@
+## v1.1 — Edit stats
+- Tap any live play to correct its player, stat, points or quarter.
+- Edit stats in completed games without reopening; add missed entries or delete individual plays with confirmation.
+- Player and tracked team totals recalculate; saved final scores and schedule links remain unchanged.
+- No storage migration; existing data and recovery/backup format retained.
+
 ## v1.0 — Stable season release
 - Local recovery snapshot on first opening and before subsequent in-app updates or restore.
 - Version 2 backups include preferences and cached schedule; version 1 imports remain supported.
