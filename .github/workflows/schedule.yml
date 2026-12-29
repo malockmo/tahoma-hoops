@@ -54,7 +54,7 @@ jobs:
       - name: Stage public app files
         run: |
           mkdir -p _site
-          cp prod-identity-test.html _site/cp index.html version.json sw.js manifest.json icon-192.png icon-512.png schedule.json CHANGELOG.md _site/
+                    cp index.html version.json sw.js manifest.json icon-192.png icon-512.png schedule.json CHANGELOG.md prod-identity-test.html _site/
           touch _site/.nojekyll
 
       - name: Upload website
