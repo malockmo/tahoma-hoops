@@ -1,0 +1,95 @@
+name: Tahoma Hoops - PROD Source Audit (read only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tahoma-hoops-prod-stage
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'malockmo/tahoma-hoops' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read deployed Worker version and compare known source fingerprints
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_PROD_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, hashlib, base64, http.client, uuid
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def report(message):
+              print(message)
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+                  out.write(message + '\n\n')
+          account, token = os.environ['CF_ACCOUNT'], os.environ['CF_TOKEN']
+          require(re.fullmatch('[a-fA-F0-9]{32}', account) and token, 'Missing PROD automation credentials')
+          worker = 'tahoma-hoops-api-prod'
+          versions = '/workers/workers/' + worker + '/versions'
+          deployments = '/workers/scripts/' + worker + '/deployments'
+          baseline = 'f94d9feb-7c87-4dcf-8f93-423306d66ec4'
+          previously_staged = '86771f62-b522-4d4a-9036-ff89604890eb'
+          db = 'd67294f1-f30b-4904-a1ba-9249c28f0ad3'
+          known = {
+              'ef051e807663f9a51d71a295c38a0227e0415ebb178fc221d24fde35da6a0918': 'Original PROD health-only source',
+              '414886fe0e47526b4a612fdd955a17be2b481625d9b237d8f4303d8835d254c4': 'Original identity-only source (retired candidate)',
+              'd87e2b87afff7513e092cdace6d0fddd4ed79e87cc149bd445c22f86564dbb6e': 'Secured identity-only source'
+          }
+          def valid_id(value):
+              require(isinstance(value,str) and str(uuid.UUID(value)) == value, 'Unexpected version identifier')
+              return value
+          def get(path):
+              require(path == deployments or re.fullmatch(re.escape(versions) + r'/[a-f0-9-]{36}\?include=modules',path), 'Unexpected API path')
+              conn = http.client.HTTPSConnection('api.cloudflare.com', timeout=25)
+              try:
+                  conn.request('GET', '/client/v4/accounts/' + account + path, headers={'Authorization': 'Bearer ' + token})
+                  response = conn.getresponse()
+                  if response.status != 200:
+                      return response.status, None
+                  payload = json.loads(response.read())
+                  require(payload.get('success') is True,'Cloudflare read rejected')
+                  return response.status,payload['result']
+              finally:
+                  conn.close()
+          def read_version(vid, label):
+              status, result = get(versions + '/' + valid_id(vid) + '?include=modules')
+              if status != 200:
+                  report(label + ': HTTP ' + str(status) + ' (not inspected)')
+                  return
+              require(result.get('id') == vid, 'Unexpected returned version')
+              modules = result.get('modules') or []
+              bindings = result.get('bindings') or []
+              by_name = {b.get('name'):b for b in bindings}
+              d = by_name.get('DB', {})
+              db_ok = d.get('type') == 'd1' and (d.get('database_id') or d.get('id')) == db
+              secret_ok = by_name.get('FIREBASE_API_KEY',{}).get('type') == 'secret_text'
+              report('**' + label + '**: ' + vid)
+              report('PROD database binding: ' + ('matches' if db_ok else 'does not match'))
+              report('FIREBASE_API_KEY secret binding: ' + ('present' if secret_ok else 'missing'))
+              report('Module count: ' + str(len(modules)) + '; binding count: ' + str(len(bindings)))
+              report('Runtime flags empty: ' + str(not result.get('compatibility_flags')))
+              for index, module in enumerate(modules,1):
+                  raw = base64.b64decode(module['content_base64'], validate=True)
+                  digest = hashlib.sha256(raw.replace(b'\r\n',b'\n').strip()).hexdigest()
+                  report('Module ' + str(index) + ' SHA-256: ' + digest)
+                  report('Known source match: ' + known.get(digest,'UNKNOWN - requires review'))
+                  # Only a boolean is emitted; source and key values are never printed.
+                  report('Google API key-shaped literal present: ' + str(bool(re.search(rb'AIza[A-Za-z0-9_-]{35}',raw))))
+          status, result = get(deployments)
+          require(status == 200,'Unable to read active PROD deployment')
+          active = result['deployments'][0]['versions']
+          require(len(active)==1 and active[0]['percentage']==100,'Unexpected traffic split: no further reads')
+          vid = valid_id(active[0]['version_id'])
+          read_version(vid,'Current active PROD version (100% traffic)')
+          if baseline != vid:
+              read_version(baseline,'Previously verified health-only version')
+          if previously_staged != vid:
+              read_version(previously_staged,'Previously staged identity-only version')
+          status, after = get(deployments)
+          require(status == 200 and after['deployments'][0]['versions'] == active,'Active deployment changed during audit')
+          report('Read-only audit complete. No uploads, deployments, runtime requests, or D1 operations performed. Findings require review before activation.')
+          PY
