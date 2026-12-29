@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pIilnJTRdlg8kCWdRBKK8ygs65sIdpYhjUn3W+WBv/Q='; style-src 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://tahoma-hoops-api-prod.mattlockmon.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Tahoma Hoops | PROD identity test</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101827;color:#eef4ff}
+*{box-sizing:border-box} body{margin:0;padding:24px 16px} main{max-width:480px;margin:auto}
+h1{font-size:1.6rem;margin:0 0 6px} .environment{font-size:.8rem;font-weight:800;color:#ffd05a;letter-spacing:.08em}
+p{color:#b5c2d4;line-height:1.5} section{background:#192536;border:1px solid #354559;border-radius:16px;padding:18px;margin:18px 0}
+label{display:block;font-size:.92rem;color:#e0e8f4;margin:12px 0 5px}
+input{width:100%;font:inherit;background:#101a28;color:#fff;border:1px solid #536478;border-radius:8px;padding:12px;font-size:16px}
+button{width:100%;min-height:48px;border:0;border-radius:9px;background:#ffcf58;color:#162235;font-size:1rem;font-weight:750;margin-top:18px}button:disabled{opacity:.5}
+small{color:#b5c2d4} dl{margin:0} dt{color:#bdc9da;font-size:.9rem}dd{margin:5px 0 16px;font-weight:700;overflow-wrap:anywhere}
+[data-status=pass]{color:#82edb3}[data-status=fail]{color:#ff9e9e} #message{font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<span class="environment">PRODUCTION · IDENTITY ONLY</span>
+<h1>Tahoma Hoops</h1>
+<p>Temporary sign-in check. Use only the test account created in the PROD Firebase project. No team, player, game, or stat records will be accessed or changed.</p>
+<section>
+<label for="key">PROD Firebase browser API key</label>
+<input id="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text">
+<small>Use only the Firebase web/browser key, not the Worker secret or Cloudflare token.</small>
+<label for="email">Temporary test email</label><input id="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false">
+<label for="password">Temporary test password</label><input id="password" type="password" autocomplete="off">
+<button id="run" type="button">Check PROD identity</button>
+</section>
+<section aria-live="polite">
+<dl>
+<dt>Firebase sign-in</dt><dd id="login">Not tested</dd>
+<dt>Firebase project</dt><dd id="project">Not tested</dd>
+<dt>Secured PROD Worker</dt><dd id="identity">Not tested</dd>
+<dt>Email verification</dt><dd id="verified">Not tested</dd>
+<dt>Application data access</dt><dd id="data">Not tested</dd>
+</dl>
+<p id="message"></p>
+</section>
+<p><small>No credentials or tokens are saved by this page. Secrets are cleared from the inputs when the test starts. Use Safari on your own GitHub Pages site, then close this page after testing.</small></p>
+</main>
+<script>
+'use strict';
+const PROJECT='tahoma-hoops-prod';
+const ORIGIN='https://malockmo.github.io';
+const API='https://tahoma-hoops-api-prod.mattlockmon.workers.dev';
+const $=id=>document.getElementById(id);
+function result(id,text,status='') { const el=$(id);el.textContent=text;el.dataset.status=status; }
+function claims(token) {
+  const parts=token.split('.');
+  if(parts.length!==3)throw Error('Invalid token format');
+  let s=parts[1].replace(/-/g,'+').replace(/_/g,'/');
+  s=s.padEnd(Math.ceil(s.length/4)*4,'=');
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
+}
+$('run').addEventListener('click',async()=>{
+  if(location.origin!==ORIGIN || location.pathname!=='/tahoma-hoops/prod-identity-test.html'){
+    result('message','STOP: Open the test on your exact PROD GitHub Pages URL.','fail');return;
+  }
+  let key=$('key').value.trim(), email=$('email').value.trim(), password=$('password').value;
+  if(!/^AIza[A-Za-z0-9_-]{35}$/.test(key)||!email||!password){
+    result('message','Enter the PROD web/browser API key, test email, and password.','fail');return;
+  }
+  $('run').disabled=true;
+  $('key').value='';$('email').value='';$('password').value='';
+  for(const id of ['login','project','identity','verified','data'])result(id,'Not tested');
+  result('message','Testing…');
+  let token='';
+  try{
+    const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true}),
+      credentials:'omit',cache:'no-store',redirect:'error'
+    });
+    key=email=password='';
+    if(!response.ok){result('login','Rejected (HTTP '+response.status+')','fail');result('message','Check the PROD browser key, its restrictions, and your test account.');return;}
+    const auth=await response.json();
+    token=auth.idToken;
+    if(typeof token!=='string'||!token){result('login','No identity token received','fail');return;}
+    result('login','Signed in','pass');
+    const c=claims(token);
+    if(c.aud!==PROJECT || c.iss!=='https://securetoken.google.com/'+PROJECT){
+      result('project','Wrong Firebase project — stopped','fail');result('message','Use the PROD browser key. No token was sent to the Worker.');return;
+    }
+    result('project','tahoma-hoops-prod','pass');
+    const me=await fetch(API+'/me',{headers:{Authorization:'Bearer '+token},credentials:'omit',cache:'no-store',redirect:'error'});
+    token='';
+    if(!me.ok){result('identity','Rejected (HTTP '+me.status+')','fail');result('message','Worker did not accept the legit PROD identity. Do not retire the old key yet.');return;}
+    const d=await me.json();
+    if(d.authenticated!==true || typeof d.emailVerified!=='boolean' || d.dataAccess!=='disabled'){
+      result('identity','Unexpected response — stop','fail');return;
+    }
+    result('identity','Identity accepted','pass');
+    result('verified',d.emailVerified?'Verified':'Not verified (expected for a new test account)',d.emailVerified?'pass':'');
+    result('data','Disabled','pass');
+    result('message','PASS — Signed-in PROD account accepted by the Worker. Send a screenshot of these results only.','pass');
+  }catch{
+    result('message','Test could not complete. Check your connection and confirm the project and key restrictions.','fail');
+  }finally{
+    token=key=email=password='';$('run').disabled=false;
+  }
+});
+</script>
+</body>
+</html>
